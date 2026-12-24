@@ -1,64 +1,62 @@
+import { ArrowUpRight } from "lucide-react";
 import { SiteLink } from "./SiteLink";
 import type { Project } from "@/lib/content";
-import { cn } from "@/lib/utils";
-import { Stethoscope, Palette, FileCode, MessageSquare, ShoppingCart, ArrowUpRight, Folder } from "lucide-react";
 import { useSound } from "@/lib/sound";
 
-const PROJECT_ICONS: Record<string, any> = {
-  medibot: Stethoscope,
-  "sketch-io": Palette,
-  "qa-test-generator": FileCode,
-  fluxchat: MessageSquare,
-  "ai-checkout-recovery": ShoppingCart,
-};
-
-export type ProjectCardProps = {
-  project: Project;
-  index?: number;
-  hoveredSlug?: string | null;
-  setHoveredSlug?: (slug: string | null) => void;
-};
-
-export function ProjectCard({
-  project,
-  hoveredSlug,
-  setHoveredSlug,
-}: ProjectCardProps) {
+export function ProjectCard({ project }: { project: Project }) {
   const { play } = useSound();
-  const Icon = PROJECT_ICONS[project.slug] || Folder;
-  const isDimmed = hoveredSlug !== null && hoveredSlug !== undefined && hoveredSlug !== project.slug;
 
   return (
-    <div
-      onMouseEnter={() => {
-        setHoveredSlug?.(project.slug);
-        play("hover");
-      }}
-      onMouseLeave={() => setHoveredSlug?.(null)}
-      className={cn(
-        "transition-all duration-300 py-1 border-b border-black/5 dark:border-white/5 last:border-b-0",
-        isDimmed ? "opacity-30" : "opacity-100"
-      )}
+    <SiteLink
+      to={`/work/${project.slug}`}
+      aria-label={`View ${project.title} project details`}
+      onMouseEnter={() => play("hover")}
+      onClick={() => play("click")}
+      className="group block h-full overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <SiteLink
-        to="/work/$slug"
-        params={{ slug: project.slug }}
-        className="group flex items-center justify-between gap-3 py-2 cursor-pointer"
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <Icon className="size-4 text-black/60 dark:text-white/60 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:scale-110 transition-all duration-200 shrink-0" />
-          <div className="flex items-baseline gap-2 min-w-0 flex-wrap sm:flex-nowrap">
-            <span className="font-medium text-[15px] leading-snug text-black dark:text-white group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors duration-150 shrink-0">
-              {project.title}
-            </span>
-            <span className="text-black/30 dark:text-white/30 text-[13px] font-sans shrink-0">·</span>
-            <span className="text-[14px] leading-snug text-black/60 dark:text-white/60 font-sans truncate max-w-full">
-              {project.summary}
-            </span>
+      <div className="aspect-[16/10] overflow-hidden bg-muted">
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={`${project.title} project preview illustration`}
+            loading="lazy"
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center bg-muted text-sm text-muted-foreground">
+            {project.title}
           </div>
+        )}
+      </div>
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs leading-5 text-muted-foreground">
+              {project.kind} <span aria-hidden="true">·</span> {project.year}
+            </p>
+            <h3 className="mt-1 font-sans text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+              {project.title}
+            </h3>
+          </div>
+          <ArrowUpRight
+            className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+            aria-hidden="true"
+          />
         </div>
-        <ArrowUpRight className="size-3.5 text-black/30 dark:text-white/30 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 ml-1 hidden sm:block" />
-      </SiteLink>
-    </div>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
+          {project.summary}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2" aria-label="Technology stack">
+          {project.stack.slice(0, 3).map((technology) => (
+            <span
+              key={technology}
+              className="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted-foreground"
+            >
+              {technology}
+            </span>
+          ))}
+        </div>
+      </div>
+    </SiteLink>
   );
 }

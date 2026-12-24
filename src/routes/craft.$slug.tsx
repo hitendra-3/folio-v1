@@ -1,9 +1,12 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import type { ComponentType } from "react";
 import { PageShell } from "@/components/site/PageShell";
 import { Reveal, RevealOnScroll } from "@/components/site/Reveal";
 import { SiteLink } from "@/components/site/SiteLink";
-import { craft } from "@/lib/content";
+import { getCraftItems, type CraftItem } from "@/lib/content";
+
+type CraftRouteData = { item: CraftItem; items: CraftItem[] };
 import {
   PrismLightWeaver,
   NodePlucker,
@@ -13,8 +16,7 @@ import {
   PixelRain,
 } from "./craft.index";
 
-// Resolve component based on slug
-const componentsMap: Record<string, React.ComponentType> = {
+const componentsMap: Record<string, ComponentType> = {
   "prism-light-weaver": PrismLightWeaver,
   "node-plucker": NodePlucker,
   "gravitational-vortex": GravitationalVortex,
@@ -24,165 +26,131 @@ const componentsMap: Record<string, React.ComponentType> = {
 };
 
 export const Route = createFileRoute("/craft/$slug")({
-  head: ({ params }) => {
-    const item = craft.find((c) => c.slug === params.slug);
+  head: ({ loaderData }) => {
+    const item = (loaderData as unknown as CraftRouteData | undefined)?.item;
     const title = item ? `${item.title} — Craft — Hitendra S` : "Craft — Hitendra S";
+    const description = item?.note ?? "Interactive experiment from Hitendra S's portfolio.";
     return {
       meta: [
         { title },
-        {
-          name: "description",
-          content: item?.note || "Interactive sandbox experiment by Hitendra S.",
-        },
+        { name: "description", content: description },
         { property: "og:title", content: title },
-        {
-          property: "og:description",
-          content: item?.note || "Interactive sandbox experiment by Hitendra S.",
-        },
+        { property: "og:description", content: description },
       ],
     };
   },
-  loader: ({ params }) => {
-    const item = craft.find((c) => c.slug === params.slug);
-    if (!item) {
-      throw notFound();
-    }
-    return { item };
+  loader: async ({ params }) => {
+    const items = await getCraftItems();
+    const item = items.find((entry) => entry.slug === params.slug);
+    if (!item) throw notFound();
+    return { item, items };
   },
   component: CraftDetail,
 });
 
 function CraftDetail() {
-  const { item } = Route.useLoaderData();
+  const { item, items } = Route.useLoaderData() as unknown as CraftRouteData;
   const Component = componentsMap[item.slug];
-
-  const currentIndex = craft.findIndex((c) => c.slug === item.slug);
-  const prevCraft =
-    craft.length > 2
-      ? craft[(currentIndex - 1 + craft.length) % craft.length]
-      : currentIndex > 0
-        ? craft[currentIndex - 1]
-        : null;
-  const nextCraft =
-    craft.length > 2
-      ? craft[(currentIndex + 1) % craft.length]
-      : currentIndex < craft.length - 1
-        ? craft[currentIndex + 1]
-        : null;
+  const currentIndex = items.findIndex((entry) => entry.slug === item.slug);
+  const previousItem = currentIndex > 0 ? items[currentIndex - 1] : null;
+  const nextItem = currentIndex < items.length - 1 ? items[currentIndex + 1] : null;
 
   return (
     <PageShell scrollLabel={item.title} showScrollLoader>
-
-      <article className="space-y-10">
-        <header className="space-y-4">
+      <article className="flex flex-col gap-8 sm:gap-10">
+        <header className="flex flex-col gap-5">
+          <Reveal delay={0.05}>
+            <SiteLink
+              to="/craft"
+              className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              <ArrowLeft className="size-3.5" aria-hidden="true" /> Craft
+            </SiteLink>
+          </Reveal>
           <Reveal delay={0.1}>
-            <h1 className="font-display text-4xl sm:text-5xl font-normal italic leading-none text-black dark:text-white">
+            <h1 className="font-sans text-3xl font-medium leading-tight tracking-[-0.04em] text-foreground sm:text-[2.5rem]">
               {item.title}
             </h1>
           </Reveal>
           <Reveal delay={0.16}>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-black/50 dark:text-white/50">
+            <div className="flex flex-wrap gap-x-8 gap-y-3 border-y border-border py-4 text-sm">
               <div>
-                <span className="block text-[0.7rem] uppercase tracking-wider text-black/40 dark:text-white/40">
-                  Released
-                </span>
-                <span className="text-black/80 dark:text-white/85 font-medium">{item.date}</span>
+                <span className="block text-xs text-muted-foreground">Released</span>
+                <span className="mt-1 block font-medium text-foreground">{item.date}</span>
               </div>
               <div>
-                <span className="block text-[0.7rem] uppercase tracking-wider text-black/40 dark:text-white/40">
-                  Interaction
-                </span>
-                <span className="text-black/80 dark:text-white/85 font-medium">{item.interaction}</span>
+                <span className="block text-xs text-muted-foreground">Interaction</span>
+                <span className="mt-1 block font-medium text-foreground">{item.interaction}</span>
               </div>
             </div>
           </Reveal>
         </header>
 
-        {/* Interactive Play Box */}
-        <Reveal delay={0.24}>
-          <div className="rounded-[10px] border border-black/10 dark:border-white/5 bg-white dark:bg-white/10 overflow-hidden p-5 shadow-card">
-            {Component ? <Component /> : <div className="text-center py-10">Widget not found.</div>}
-          </div>
+        <Reveal delay={0.22}>
+          <section
+            aria-label={`${item.title} interactive demo`}
+            className="overflow-hidden rounded-xl border border-border bg-card p-4 sm:p-6"
+          >
+            {Component ? (
+              <Component />
+            ) : (
+              <p className="py-10 text-center text-sm text-muted-foreground">
+                This experiment is not available.
+              </p>
+            )}
+          </section>
         </Reveal>
 
-        {/* Details & Info */}
-        <div className="space-y-6">
+        <section className="flex flex-col gap-4">
           <RevealOnScroll>
-            <h2 className="font-display font-medium text-lg italic text-black dark:text-white leading-none">
+            <h2 className="font-sans text-lg font-semibold tracking-tight text-foreground">
               How it works
             </h2>
           </RevealOnScroll>
           <RevealOnScroll delay={0.05}>
-            <p className="text-[15px] leading-7 text-black/70 dark:text-white/70">
-              {item.note}
-            </p>
+            <p className="max-w-3xl text-[15px] leading-7 text-muted-foreground">{item.note}</p>
           </RevealOnScroll>
-          {item.howItWorks?.map((paragraph, idx) => (
-            <RevealOnScroll key={idx} delay={0.1 + idx * 0.05}>
-              <p className="text-[15px] leading-7 text-black/70 dark:text-white/70">
-                {paragraph}
-              </p>
+          {item.howItWorks.map((paragraph, index) => (
+            <RevealOnScroll key={`${item.slug}-${index}`} delay={0.1 + index * 0.04}>
+              <p className="max-w-3xl text-[15px] leading-7 text-muted-foreground">{paragraph}</p>
             </RevealOnScroll>
           ))}
-        </div>
+        </section>
 
-        {/* Next/Prev Navigation Footer */}
-        <footer className="border-t border-black/5 dark:border-white/5 pt-8 mt-12">
-          <div className="flex items-center justify-between text-sm">
-            {prevCraft ? (
-              <SiteLink
-                to="/craft/$slug"
-                params={{ slug: prevCraft.slug }}
-                className="group flex flex-col items-start gap-1 cursor-pointer transition-colors"
-              >
-                <span className="text-[10px] uppercase font-semibold text-black/30 dark:text-white/30 flex items-center gap-1 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  <ArrowLeft className="size-3 group-hover:-translate-x-0.5 transition-transform" /> Previous
-                </span>
-                <span className="font-sans font-medium text-black/80 dark:text-white/80 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  {prevCraft.title}
-                </span>
-              </SiteLink>
-            ) : (
-              <SiteLink
-                to="/craft"
-                className="group flex flex-col items-start gap-1 cursor-pointer transition-colors"
-              >
-                <span className="text-[10px] uppercase font-semibold text-black/30 dark:text-white/30 flex items-center gap-1 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  <ArrowLeft className="size-3 group-hover:-translate-x-0.5 transition-transform" /> All Craft
-                </span>
-                <span className="font-sans font-medium text-black/80 dark:text-white/80 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  Overview
-                </span>
-              </SiteLink>
-            )}
-
-            {nextCraft ? (
-              <SiteLink
-                to="/craft/$slug"
-                params={{ slug: nextCraft.slug }}
-                className="group flex flex-col items-end gap-1 cursor-pointer transition-colors text-right"
-              >
-                <span className="text-[10px] uppercase font-semibold text-black/30 dark:text-white/30 flex items-center gap-1 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  Next <ArrowRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
-                </span>
-                <span className="font-sans font-medium text-black/80 dark:text-white/80 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  {nextCraft.title}
-                </span>
-              </SiteLink>
-            ) : (
-              <SiteLink
-                to="/craft"
-                className="group flex flex-col items-end gap-1 cursor-pointer transition-colors text-right"
-              >
-                <span className="text-[10px] uppercase font-semibold text-black/30 dark:text-white/30 flex items-center gap-1 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  All Craft <ArrowRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
-                </span>
-                <span className="font-sans font-medium text-black/80 dark:text-white/80 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                  Overview
-                </span>
-              </SiteLink>
-            )}
-          </div>
+        <footer className="flex items-center justify-between gap-4 border-t border-border pt-6">
+          {previousItem ? (
+            <SiteLink
+              to={`/craft/${previousItem.slug}`}
+              className="group inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              <ArrowLeft
+                className="size-3.5 transition-transform group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
+              {previousItem.title}
+            </SiteLink>
+          ) : (
+            <span />
+          )}
+          {nextItem ? (
+            <SiteLink
+              to={`/craft/${nextItem.slug}`}
+              className="group inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              {nextItem.title}
+              <ArrowRight
+                className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </SiteLink>
+          ) : (
+            <SiteLink
+              to="/craft"
+              className="group inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              All craft <ArrowRight className="size-3.5" aria-hidden="true" />
+            </SiteLink>
+          )}
         </footer>
       </article>
     </PageShell>

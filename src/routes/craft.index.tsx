@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { PageShell } from "@/components/site/PageShell";
 import { Reveal, RevealOnScroll } from "@/components/site/Reveal";
 import { CraftCard } from "@/components/site/CraftCard";
-import { craft } from "@/lib/content";
+import { getCraftItems } from "@/lib/content";
 import { useSound } from "@/lib/sound";
 import Stack from "@/components/Stack";
 import createGlobe from "cobe";
+import { createAudioContext } from "@/lib/audio-context";
 
 export const Route = createFileRoute("/craft/")({
   head: () => ({
@@ -14,51 +15,49 @@ export const Route = createFileRoute("/craft/")({
       { title: "Craft — Hitendra S" },
       {
         name: "description",
-        content: "Interactive UI experiments, physics simulations, and audio toys built by Hitendra S.",
+        content: "Interactive experiments and tactile web elements by Hitendra S.",
       },
-      { property: "og:title", content: "Craft â€” Hitendra S" },
+      { property: "og:title", content: "Craft — Hitendra S" },
       {
         property: "og:description",
-        content: "Interactive UI experiments, physics simulations, and audio toys built by Hitendra S.",
+        content: "Interactive experiments and tactile web elements by Hitendra S.",
       },
     ],
   }),
+  loader: () => getCraftItems(),
   component: CraftIndex,
 });
 
 function CraftIndex() {
+  const items = Route.useLoaderData();
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
   return (
     <PageShell scrollLabel="Craft">
-
-      {/* Dynamic Subpage Header */}
-      <div className="flex flex-col w-full gap-2 -mt-3">
+      <section className="flex flex-col gap-3">
         <Reveal delay={0.05}>
-          <h2 className="font-display text-3xl sm:text-4xl text-black dark:text-white italic font-medium leading-none">
+          <p className="text-sm font-medium text-muted-foreground">Interactive experiments</p>
+          <h1 className="mt-2 font-sans text-3xl font-medium tracking-[-0.04em] text-foreground sm:text-[2.5rem]">
             Craft
-          </h2>
+          </h1>
         </Reveal>
         <Reveal delay={0.12}>
-          <p className="text-[14px] leading-6 tracking-[0.05] font-[450] text-black/70 dark:text-white/70">
-            A sandbox of interactive experiments, audio toys, and tactile web elements built to explore the physical feel of digital interactions.
+          <p className="max-w-2xl text-[15px] leading-7 text-muted-foreground">
+            Small experiments in interaction, sound, and the physical feel of digital tools.
           </p>
         </Reveal>
-      </div>
+      </section>
 
-      {/* Single-column Minimal List */}
-      <div className="w-full grid grid-cols-1 gap-y-1">
-        {craft.map((c, i) => (
-          <RevealOnScroll key={c.slug} delay={i * 0.05}>
-            <CraftCard
-              item={c}
-              index={i}
-              hoveredSlug={hoveredSlug}
-              setHoveredSlug={setHoveredSlug}
-            />
+      <section
+        aria-label="Interactive experiments"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+      >
+        {items.map((item, index) => (
+          <RevealOnScroll key={item.slug} delay={index * 0.05}>
+            <CraftCard item={item} hoveredSlug={hoveredSlug} setHoveredSlug={setHoveredSlug} />
           </RevealOnScroll>
         ))}
-      </div>
+      </section>
     </PageShell>
   );
 }
@@ -92,26 +91,24 @@ export function PrismLightWeaver() {
 
   const cards = cardData.map(({ key, src, quote }) => (
     <div key={key} className="stack-photo-card">
-      <img
-        src={src}
-        alt={quote}
-        className="stack-card-img"
-      />
+      <img src={src} alt={quote} className="stack-card-img" />
       <div className="stack-card-overlay" />
-      <p style={{
-        position: "absolute",
-        bottom: "16px",
-        left: "16px",
-        margin: 0,
-        fontSize: "14px",
-        fontWeight: 500,
-        letterSpacing: "0.03em",
-        color: "rgba(255, 255, 255, 0.92)",
-        fontFamily: "'Inter', sans-serif",
-        lineHeight: 1.2,
-        textShadow: "0 1px 8px rgba(0,0,0,0.6)",
-        pointerEvents: "none",
-      }}>
+      <p
+        style={{
+          position: "absolute",
+          bottom: "16px",
+          left: "16px",
+          margin: 0,
+          fontSize: "14px",
+          fontWeight: 500,
+          letterSpacing: "0.03em",
+          color: "rgba(255, 255, 255, 0.92)",
+          fontFamily: "'Inter', sans-serif",
+          lineHeight: 1.2,
+          textShadow: "0 1px 8px rgba(0,0,0,0.6)",
+          pointerEvents: "none",
+        }}
+      >
         {quote}
       </p>
     </div>
@@ -145,18 +142,17 @@ export function PrismLightWeaver() {
   );
 }
 
-
 // Craft Component 1: Node Plucker (5-String Polyphonic Kinetic Harp)
 // -----------------------------------------------------------------
 export function NodePlucker() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
-  
+
   const notes = [
     { name: "C4", freq: 261.63 },
     { name: "E4", freq: 329.63 },
-    { name: "G4", freq: 392.00 },
-    { name: "A4", freq: 440.00 },
+    { name: "G4", freq: 392.0 },
+    { name: "A4", freq: 440.0 },
     { name: "C5", freq: 523.25 },
   ];
 
@@ -168,23 +164,24 @@ export function NodePlucker() {
       dragY: 0,
       isDragging: false,
       activeDeflection: 0,
-    }))
+    })),
   );
 
-  const particlesRef = useRef<{ x: number; y: number; vx: number; vy: number; alpha: number; color: string }[]>([]);
+  const particlesRef = useRef<
+    { x: number; y: number; vx: number; vy: number; alpha: number; color: string }[]
+  >([]);
   const lastSoundRef = useRef<number[]>(notes.map(() => 0));
 
   const playSynthNote = (freq: number, index: number) => {
     const nowMs = Date.now();
-    if (nowMs - lastSoundRef.current[index] < 80) return;
+    const previousSound = lastSoundRef.current[index] ?? 0;
+    if (nowMs - previousSound < 80) return;
     lastSoundRef.current[index] = nowMs;
 
     try {
-      if (!audioCtxRef.current) {
-        const Ctor = window.AudioContext || (window as any).webkitAudioContext;
-        audioCtxRef.current = new Ctor();
-      }
-      const ctx = audioCtxRef.current;
+      const ctx = audioCtxRef.current ?? createAudioContext();
+      if (!ctx) return;
+      audioCtxRef.current = ctx;
       if (ctx.state === "suspended") void ctx.resume();
 
       const now = ctx.currentTime;
@@ -203,11 +200,13 @@ export function NodePlucker() {
 
       osc.start(now);
       osc.stop(now + 0.65);
-    } catch {}
+    } catch {
+      return;
+    }
   };
 
   const spawnParticles = (x: number, y: number) => {
-    const colors = ["#60a5fa", "#38bdf8", "#818cf8", "#c084fc", "#f472b6"];
+    const colors = ["#1e3a5f", "#91b3fc", "#52525c"];
     for (let i = 0; i < 8; i++) {
       particlesRef.current.push({
         x,
@@ -215,7 +214,7 @@ export function NodePlucker() {
         vx: (Math.random() - 0.5) * 4,
         vy: (Math.random() - 0.5) * 4,
         alpha: 1.0,
-        color: colors[Math.floor(Math.random() * colors.length)],
+        color: colors[Math.floor(Math.random() * colors.length)] ?? "#1e3a5f",
       });
     }
   };
@@ -244,6 +243,8 @@ export function NodePlucker() {
 
       // Render & update strings
       stringsRef.current.forEach((str, i) => {
+        const note = notes[i];
+        if (!note) return;
         const baseY = stringSpacing * (i + 1);
 
         // Spring physics: F = -k * x - damping * v
@@ -256,7 +257,7 @@ export function NodePlucker() {
         str.y += str.velocity;
 
         const currentY = baseY + str.y;
-        const noteFreq = notes[i].freq;
+        const noteFreq = note.freq;
 
         // Pluck audio trigger on high deflection velocity crossing
         if (Math.abs(str.velocity) > 2.5 && Math.abs(str.y) > 4) {
@@ -270,9 +271,14 @@ export function NodePlucker() {
         ctx.quadraticCurveTo(width / 2, currentY, width - 20, baseY);
 
         const activeGlow = Math.min(1, Math.abs(str.y) / 25);
-        ctx.strokeStyle = activeGlow > 0.1
-          ? (isDark ? `rgba(96, 165, 250, ${0.5 + activeGlow * 0.5})` : `rgba(37, 99, 235, ${0.5 + activeGlow * 0.5})`)
-          : (isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)");
+        ctx.strokeStyle =
+          activeGlow > 0.1
+            ? isDark
+              ? `rgba(96, 165, 250, ${0.5 + activeGlow * 0.5})`
+              : `rgba(37, 99, 235, ${0.5 + activeGlow * 0.5})`
+            : isDark
+              ? "rgba(255,255,255,0.2)"
+              : "rgba(0,0,0,0.2)";
         ctx.lineWidth = 2 + activeGlow * 2;
         ctx.stroke();
 
@@ -286,7 +292,7 @@ export function NodePlucker() {
         // Note label HUD
         ctx.fillStyle = isDark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.35)";
         ctx.font = "10px monospace";
-        ctx.fillText(notes[i].name, 28, baseY - 5);
+        ctx.fillText(note.name, 28, baseY - 5);
       });
 
       // Update & render spark particles
@@ -319,12 +325,14 @@ export function NodePlucker() {
     const py = e.clientY - rect.top;
     const stringSpacing = rect.height / (notes.length + 1);
 
-    notes.forEach((_, i) => {
+    notes.forEach((note, i) => {
+      const string = stringsRef.current[i];
+      if (!string) return;
       const baseY = stringSpacing * (i + 1);
       const dist = Math.abs(py - baseY);
       if (dist < 18) {
-        stringsRef.current[i].velocity = (Math.random() > 0.5 ? 1 : -1) * 14;
-        playSynthNote(notes[i].freq, i);
+        string.velocity = (Math.random() > 0.5 ? 1 : -1) * 14;
+        playSynthNote(note.freq, i);
         spawnParticles(e.clientX - rect.left, baseY);
       }
     });
@@ -372,8 +380,8 @@ export function DinoRunner() {
 
   const playSound = (freq: number, duration = 0.08, type: OscillatorType = "sine") => {
     try {
-      const Ctor = window.AudioContext || (window as any).webkitAudioContext;
-      const ctx = audioCtxRef.current || new Ctor();
+      const ctx = audioCtxRef.current ?? createAudioContext();
+      if (!ctx) return;
       audioCtxRef.current = ctx;
       if (ctx.state === "suspended") void ctx.resume();
 
@@ -390,7 +398,9 @@ export function DinoRunner() {
       osc.connect(gain).connect(ctx.destination);
       osc.start(now);
       osc.stop(now + duration + 0.01);
-    } catch {}
+    } catch {
+      return;
+    }
   };
 
   const triggerJump = () => {
@@ -488,15 +498,19 @@ export function DinoRunner() {
           const type = Math.random() > 0.75 ? "bird" : "cactus";
           st.obstacles.push({
             x: w + 20,
-            w: type === "bird" ? 28 : (Math.random() > 0.5 ? 24 : 14),
-            h: type === "bird" ? 18 : (Math.random() > 0.5 ? 32 : 26),
+            w: type === "bird" ? 28 : Math.random() > 0.5 ? 24 : 14,
+            h: type === "bird" ? 18 : Math.random() > 0.5 ? 32 : 26,
             type,
             y: type === "bird" ? groundY - 45 - Math.random() * 20 : groundY,
           });
         }
 
         // Milestone audio chime
-        if (Math.floor(st.score) > 0 && Math.floor(st.score) % 100 === 0 && st.frameCount % 5 === 0) {
+        if (
+          Math.floor(st.score) > 0 &&
+          Math.floor(st.score) % 100 === 0 &&
+          st.frameCount % 5 === 0
+        ) {
           playSound(880, 0.12, "sine");
         }
       }
@@ -613,9 +627,7 @@ export function DinoRunner() {
           </div>
 
           {isGameOver && (
-            <span className="text-rose-500 font-bold tracking-wider animate-pulse">
-              GAME OVER
-            </span>
+            <span className="text-rose-500 font-bold tracking-wider animate-pulse">GAME OVER</span>
           )}
         </div>
 
@@ -667,7 +679,7 @@ export function GravitationalVortex() {
   const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    let globe: any;
+    let globe: ReturnType<typeof createGlobe> | null = null;
 
     const init = () => {
       if (!canvasRef.current || !containerRef.current) return;
@@ -707,10 +719,10 @@ export function GravitationalVortex() {
           // Clamp theta
           thetaRef.current = Math.max(-0.65, Math.min(0.65, thetaRef.current));
 
-          state.phi = phiRef.current;
-          state.theta = thetaRef.current;
-          state.width = widthRef.current * 2;
-          state.height = widthRef.current * 2;
+          state["phi"] = phiRef.current;
+          state["theta"] = thetaRef.current;
+          state["width"] = widthRef.current * 2;
+          state["height"] = widthRef.current * 2;
         },
       });
 
@@ -740,7 +752,9 @@ export function GravitationalVortex() {
       canvasRef.current.style.cursor = "grabbing";
       try {
         canvasRef.current.setPointerCapture(e.pointerId);
-      } catch {}
+      } catch {
+        return;
+      }
     }
   };
 
@@ -772,7 +786,9 @@ export function GravitationalVortex() {
       canvasRef.current.style.cursor = "grab";
       try {
         canvasRef.current.releasePointerCapture(e.pointerId);
-      } catch {}
+      } catch {
+        return;
+      }
     }
   };
 
@@ -830,11 +846,9 @@ export function AcousticWaveform() {
 
   const startAudio = (freq: number) => {
     try {
-      if (!audioCtxRef.current) {
-        const Ctor = window.AudioContext || (window as any).webkitAudioContext;
-        audioCtxRef.current = new Ctor();
-      }
-      const ctx = audioCtxRef.current;
+      const ctx = audioCtxRef.current ?? createAudioContext();
+      if (!ctx) return;
+      audioCtxRef.current = ctx;
       if (ctx.state === "suspended") void ctx.resume();
 
       if (!oscRef.current) {
@@ -851,7 +865,9 @@ export function AcousticWaveform() {
       if (gainRef.current) {
         gainRef.current.gain.setTargetAtTime(0.08, ctx.currentTime, 0.02);
       }
-    } catch {}
+    } catch {
+      return;
+    }
   };
 
   const updateAudio = (freq: number) => {
@@ -892,8 +908,12 @@ export function AcousticWaveform() {
       const centerY = height / 2;
 
       ctx.strokeStyle = active
-        ? (isDark ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.9)")
-        : (isDark ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.25)");
+        ? isDark
+          ? "rgba(255,255,255,0.9)"
+          : "rgba(0,0,0,0.9)"
+        : isDark
+          ? "rgba(255,255,255,0.25)"
+          : "rgba(0,0,0,0.25)";
       ctx.lineWidth = active ? 2 : 1;
 
       ctx.beginPath();
@@ -934,11 +954,19 @@ export function AcousticWaveform() {
         }}
         onPointerUp={(e) => {
           stopAudio();
-          try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+          try {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {
+            return;
+          }
         }}
         className="w-full h-48 rounded-xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 relative overflow-hidden flex items-center justify-center cursor-ew-resize touch-none"
       >
-        <canvas ref={canvasRef} className="w-full h-full pointer-events-none" style={{ width: "100%", height: "192px" }} />
+        <canvas
+          ref={canvasRef}
+          className="w-full h-full pointer-events-none"
+          style={{ width: "100%", height: "192px" }}
+        />
         <div className="absolute top-3 right-4 text-[11px] font-mono text-black/50 dark:text-white/50">
           {active ? `${pitch} Hz` : "DRAG TO SYNTHESIZE"}
         </div>
@@ -962,8 +990,8 @@ export function KineticCompass() {
 
   const playDialTick = () => {
     try {
-      const Ctor = window.AudioContext || (window as any).webkitAudioContext;
-      const ctx = audioCtxRef.current || new Ctor();
+      const ctx = audioCtxRef.current ?? createAudioContext();
+      if (!ctx) return;
       audioCtxRef.current = ctx;
       if (ctx.state === "suspended") void ctx.resume();
 
@@ -979,7 +1007,9 @@ export function KineticCompass() {
       osc.connect(gain).connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.025);
-    } catch {}
+    } catch {
+      return;
+    }
   };
 
   useEffect(() => {
@@ -1045,8 +1075,12 @@ export function KineticCompass() {
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.strokeStyle = isMajor
-          ? (isDark ? "rgba(255,255,255,0.8)" : "rgba(0,0,0,0.8)")
-          : (isDark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)");
+          ? isDark
+            ? "rgba(255,255,255,0.8)"
+            : "rgba(0,0,0,0.8)"
+          : isDark
+            ? "rgba(255,255,255,0.2)"
+            : "rgba(0,0,0,0.2)";
         ctx.lineWidth = isMajor ? 2 : 1;
         ctx.stroke();
 
@@ -1054,7 +1088,7 @@ export function KineticCompass() {
           const labelR = rad - 28;
           const lx = cx + Math.cos(radAngle) * labelR;
           const ly = cy + Math.sin(radAngle) * labelR;
-          ctx.fillStyle = tickDeg === 0 ? "#ef4444" : (isDark ? "#ffffff" : "#000000");
+          ctx.fillStyle = tickDeg === 0 ? "#ef4444" : isDark ? "#ffffff" : "#000000";
           ctx.font = "bold 11px monospace";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -1110,7 +1144,7 @@ export function KineticCompass() {
 
       // HUD Readout Text
       const getCardinalStr = (deg: number) => {
-        const d = (deg % 360 + 360) % 360;
+        const d = ((deg % 360) + 360) % 360;
         if (d >= 337.5 || d < 22.5) return "N";
         if (d >= 22.5 && d < 67.5) return "NE";
         if (d >= 67.5 && d < 112.5) return "E";
@@ -1149,7 +1183,7 @@ export function KineticCompass() {
   };
 
   const currentCardinal = (() => {
-    const d = (angle % 360 + 360) % 360;
+    const d = ((angle % 360) + 360) % 360;
     if (d >= 337.5 || d < 22.5) return "N";
     if (d >= 22.5 && d < 67.5) return "NE";
     if (d >= 67.5 && d < 112.5) return "E";
@@ -1175,7 +1209,11 @@ export function KineticCompass() {
           }}
           onPointerUp={(e) => {
             isDraggingRef.current = false;
-            try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+            try {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            } catch {
+              return;
+            }
           }}
           className="w-full h-full cursor-pointer touch-none"
           style={{ width: "100%", height: "192px" }}
@@ -1183,7 +1221,9 @@ export function KineticCompass() {
 
         {/* HUD Top Badge */}
         <div className="absolute top-3 right-4 font-mono text-[11px] text-black/60 dark:text-white/60 font-semibold space-x-2 pointer-events-none">
-          <span>{String(Math.round(angle)).padStart(3, "0")}Â° {currentCardinal}</span>
+          <span>
+            {String(Math.round(angle)).padStart(3, "0")}Â° {currentCardinal}
+          </span>
         </div>
       </div>
       <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">
@@ -1207,11 +1247,9 @@ export function PixelRain() {
     if (nowMs - lastSoundRef.current < 70) return;
     lastSoundRef.current = nowMs;
     try {
-      if (!audioCtxRef.current) {
-        const Ctor = window.AudioContext || (window as any).webkitAudioContext;
-        audioCtxRef.current = new Ctor();
-      }
-      const ctx = audioCtxRef.current;
+      const ctx = audioCtxRef.current ?? createAudioContext();
+      if (!ctx) return;
+      audioCtxRef.current = ctx;
       if (ctx.state === "suspended") void ctx.resume();
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
@@ -1225,7 +1263,9 @@ export function PixelRain() {
       osc.connect(gain).connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.07);
-    } catch {}
+    } catch {
+      return;
+    }
   };
 
   useEffect(() => {
@@ -1262,18 +1302,24 @@ export function PixelRain() {
       drops.forEach((y, i) => {
         const isCursorCol = mouse && Math.abs(i * fontSize + fontSize / 2 - mouse.x) < fontSize * 2;
         const alpha = isCursorCol ? 1 : 0.5;
-        const color = isDark
-          ? `rgba(255,255,255,${alpha})`
-          : `rgba(0,0,0,${alpha})`;
+        const color = isDark ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
         const headColor = isDark ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.95)";
 
         // Head character (bright)
         ctx.fillStyle = headColor;
-        ctx.fillText(chars[Math.floor(Math.random() * chars.length)] ?? "0", i * fontSize, y * fontSize);
+        ctx.fillText(
+          chars[Math.floor(Math.random() * chars.length)] ?? "0",
+          i * fontSize,
+          y * fontSize,
+        );
 
         // Trail
         ctx.fillStyle = color;
-        ctx.fillText(chars[Math.floor(Math.random() * chars.length)] ?? "1", i * fontSize, (y - 1) * fontSize);
+        ctx.fillText(
+          chars[Math.floor(Math.random() * chars.length)] ?? "1",
+          i * fontSize,
+          (y - 1) * fontSize,
+        );
 
         // Reset drop
         if (y * fontSize > h && Math.random() > 0.975) {
@@ -1301,7 +1347,9 @@ export function PixelRain() {
           const rect = e.currentTarget.getBoundingClientRect();
           mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
         }}
-        onPointerLeave={() => { mouseRef.current = null; }}
+        onPointerLeave={() => {
+          mouseRef.current = null;
+        }}
         className="w-full h-48 rounded-xl bg-black/[0.02] dark:bg-black border border-black/10 dark:border-white/10 cursor-crosshair touch-none"
         style={{ width: "100%", height: "192px" }}
       />

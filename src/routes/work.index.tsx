@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { PageShell } from "@/components/site/PageShell";
 import { Reveal, RevealOnScroll } from "@/components/site/Reveal";
 import { ProjectCard } from "@/components/site/ProjectCard";
-import { projects } from "@/lib/content";
+import { getProjects } from "@/lib/content";
 
 export const Route = createFileRoute("/work/")({
   head: () => ({
@@ -11,51 +10,51 @@ export const Route = createFileRoute("/work/")({
       { title: "Work — Hitendra S" },
       {
         name: "description",
-        content: "Selected software engineering projects, real-time whiteboards, and AI architectures by Hitendra S.",
+        content:
+          "Selected software engineering projects in AI, real-time collaboration, and interface design by Hitendra S.",
       },
       { property: "og:title", content: "Work — Hitendra S" },
       {
         property: "og:description",
-        content: "Selected software engineering projects, real-time whiteboards, and AI architectures by Hitendra S.",
+        content:
+          "Selected software engineering projects in AI, real-time collaboration, and interface design by Hitendra S.",
       },
     ],
   }),
+  loader: () => getProjects(),
   component: WorkIndex,
 });
 
 function WorkIndex() {
-  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  const projects = Route.useLoaderData();
 
   return (
     <PageShell scrollLabel="Work">
-
-      {/* Dynamic Subpage Header */}
-      <div className="flex flex-col w-full gap-2 -mt-3">
+      <section className="flex flex-col gap-3">
         <Reveal delay={0.05}>
-          <h2 className="font-display text-3xl sm:text-4xl text-black dark:text-white italic font-medium leading-none">
+          <p className="text-sm font-medium text-muted-foreground">Selected projects</p>
+          <h1 className="mt-2 font-sans text-3xl font-medium tracking-[-0.04em] text-foreground sm:text-[2.5rem]">
             Work
-          </h2>
+          </h1>
         </Reveal>
         <Reveal delay={0.12}>
-          <p className="text-[14px] leading-6 tracking-[0.05] font-[450] text-black/70 dark:text-white/70">
-            Selected projects and architectures from my work in system development and AI engineering.
+          <p className="max-w-2xl text-[15px] leading-7 text-muted-foreground">
+            Software, systems, and experiments shaped by a focus on reliability, speed, and clear
+            interaction.
           </p>
         </Reveal>
-      </div>
+      </section>
 
-      {/* Single-column Minimal List */}
-      <div className="w-full grid grid-cols-1 gap-y-1">
-        {projects.map((p, i) => (
-          <RevealOnScroll key={p.slug} delay={i * 0.05}>
-            <ProjectCard
-              project={p}
-              index={i}
-              hoveredSlug={hoveredSlug}
-              setHoveredSlug={setHoveredSlug}
-            />
+      <section
+        aria-label="Project gallery"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5"
+      >
+        {projects.map((project, index) => (
+          <RevealOnScroll key={project.slug} delay={index * 0.04}>
+            <ProjectCard project={project} />
           </RevealOnScroll>
         ))}
-      </div>
+      </section>
     </PageShell>
   );
 }

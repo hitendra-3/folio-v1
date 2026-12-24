@@ -1,88 +1,72 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { PageShell } from "@/components/site/PageShell";
-import { Reveal, RevealOnScroll } from "@/components/site/Reveal";
+import { Reveal } from "@/components/site/Reveal";
 import { SiteLink } from "@/components/site/SiteLink";
-import { notes } from "@/lib/content";
-import { useSound } from "@/lib/sound";
+import { getNotes } from "@/lib/content";
+import { ArrowUpRight } from "lucide-react";
 
 export const Route = createFileRoute("/thoughts/")({
   head: () => ({
     meta: [
-      { title: "Thoughts — Hitendra S" },
+      { title: "Notes — Hitendra S" },
       {
         name: "description",
-        content: "Articles and reflections on system design, LLM engineering, security, and interface implementation by Hitendra S.",
+        content:
+          "Writing on software engineering, system design, AI, and interface craft by Hitendra S.",
       },
-      { property: "og:title", content: "Thoughts — Hitendra S" },
+      { property: "og:title", content: "Notes — Hitendra S" },
       {
         property: "og:description",
-        content: "Articles and reflections on system design, LLM engineering, security, and interface implementation by Hitendra S.",
+        content:
+          "Writing on software engineering, system design, AI, and interface craft by Hitendra S.",
       },
     ],
   }),
+  loader: () => getNotes(),
   component: ThoughtsIndex,
 });
 
 function ThoughtsIndex() {
-  const { play } = useSound();
-  const [hoveredNote, setHoveredNote] = useState<string | null>(null);
+  const notes = Route.useLoaderData();
 
   return (
-    <PageShell scrollLabel="Thoughts">
-
-      {/* Dynamic Subpage Header */}
-      <div className="flex flex-col w-full gap-2 -mt-3">
+    <PageShell scrollLabel="Notes">
+      <section className="flex flex-col gap-3">
         <Reveal delay={0.05}>
-          <h2 className="font-display text-3xl sm:text-4xl text-black dark:text-white italic font-medium leading-none">
-            Thoughts
-          </h2>
+          <p className="text-sm font-medium text-muted-foreground">Writing &amp; reflection</p>
+          <h1 className="mt-2 font-sans text-3xl font-medium tracking-[-0.04em] text-foreground sm:text-[2.5rem]">
+            Notes
+          </h1>
         </Reveal>
         <Reveal delay={0.12}>
-          <p className="text-[14px] leading-6 tracking-[0.05] font-[450] text-black/70 dark:text-white/70">
-            Writings, guides, and notes on software engineering, real-time protocols, and backend reliability.
+          <p className="max-w-2xl text-[15px] leading-7 text-muted-foreground">
+            Ideas and practical lessons from building software, working with real-time systems, and
+            exploring applied AI.
           </p>
         </Reveal>
-      </div>
+      </section>
 
-      {/* Thoughts List Feed */}
-      <div className="w-full grid grid-cols-1 gap-x-5 gap-y-0">
-        {notes.map((n, i) => (
-          <RevealOnScroll key={n.slug} delay={i * 0.05}>
-            <SiteLink
-              to="/thoughts/$slug"
-              params={{ slug: n.slug }}
-              onMouseEnter={() => { setHoveredNote(n.slug); play("hover"); }}
-              onMouseLeave={() => setHoveredNote(null)}
-              className={[
-                "block py-3 border-b border-black/5 dark:border-white/5 last:border-b-0",
-                "transition-all duration-300",
-                hoveredNote !== null && hoveredNote !== n.slug
-                  ? "opacity-[0.25]"
-                  : "opacity-100",
-              ].join(" ")}
-            >
-              <div className="flex flex-col gap-1 py-1">
-                <span
-                  className={[
-                    "text-[15px] leading-7 font-medium transition-colors duration-200",
-                    hoveredNote === n.slug
-                      ? "text-black dark:text-white"
-                      : "text-black/80 dark:text-white/80",
-                  ].join(" ")}
-                >
-                  {n.title}
-                </span>
-                <div className="flex gap-2">
-                  <span className="text-[13px] text-black/50 dark:text-white/50 font-medium">{n.date}</span>
-                  <span className="text-[13px] text-black/25 dark:text-white/25 font-medium">•</span>
-                  <span className="text-[13px] text-black/25 dark:text-white/25 font-medium">{n.read}</span>
-                </div>
-              </div>
-            </SiteLink>
-          </RevealOnScroll>
+      <section aria-label="Articles" className="divide-y divide-border border-y border-border">
+        {notes.map((note) => (
+          <SiteLink
+            key={note.slug}
+            to={`/thoughts/${note.slug}`}
+            className="group flex flex-col gap-2 py-5 transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-8"
+          >
+            <div>
+              <h2 className="font-sans text-base font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                {note.title}
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+                {note.summary}
+              </p>
+            </div>
+            <span className="flex shrink-0 items-center gap-1 text-xs leading-6 text-muted-foreground transition-colors group-hover:text-primary">
+              {note.date} · {note.read} <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </span>
+          </SiteLink>
         ))}
-      </div>
+      </section>
     </PageShell>
   );
 }

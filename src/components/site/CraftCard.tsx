@@ -1,60 +1,55 @@
+import { ArrowUpRight, Layers, Orbit } from "lucide-react";
+import type { ComponentType } from "react";
 import { SiteLink } from "./SiteLink";
 import type { CraftItem } from "@/lib/content";
-import { cn } from "@/lib/utils";
-import { Music, Orbit, Activity, Compass, CloudRain, Sparkles, ArrowUpRight } from "lucide-react";
 import { useSound } from "@/lib/sound";
 
-const CRAFT_ICONS: Record<string, any> = {
-  "node-plucker": Music,
+const icons: Record<string, ComponentType<{ className?: string }>> = {
+  "prism-light-weaver": Layers,
   "gravitational-vortex": Orbit,
-  "acoustic-waveform": Activity,
-  "kinetic-compass": Compass,
-  "pixel-rain": CloudRain,
 };
 
-export type CraftCardProps = {
+type CraftCardProps = {
   item: CraftItem;
-  index?: number;
   hoveredSlug?: string | null;
   setHoveredSlug?: (slug: string | null) => void;
 };
 
 export function CraftCard({ item, hoveredSlug, setHoveredSlug }: CraftCardProps) {
   const { play } = useSound();
-  const Icon = CRAFT_ICONS[item.slug] || Sparkles;
-  const isDimmed = hoveredSlug !== null && hoveredSlug !== undefined && hoveredSlug !== item.slug;
+  const Icon = icons[item.slug] ?? Orbit;
 
   return (
-    <div
+    <SiteLink
+      to={`/craft/${item.slug}`}
       onMouseEnter={() => {
         setHoveredSlug?.(item.slug);
         play("hover");
       }}
       onMouseLeave={() => setHoveredSlug?.(null)}
-      className={cn(
-        "transition-all duration-300 py-1 border-b border-black/5 dark:border-white/5 last:border-b-0",
-        isDimmed ? "opacity-30" : "opacity-100"
-      )}
+      onClick={() => play("click")}
+      className={`group flex h-full gap-4 rounded-lg border border-border p-4 transition-colors hover:border-primary/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${hoveredSlug && hoveredSlug !== item.slug ? "opacity-70" : "opacity-100"}`}
     >
-      <SiteLink
-        to="/craft/$slug"
-        params={{ slug: item.slug }}
-        className="group flex items-center justify-between gap-3 py-2 cursor-pointer"
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <Icon className="size-4 text-black/60 dark:text-white/60 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:scale-110 transition-all duration-200 shrink-0" />
-          <div className="flex items-baseline gap-2 min-w-0 flex-wrap sm:flex-nowrap">
-            <span className="font-medium text-[15px] leading-snug text-black dark:text-white group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors duration-150 shrink-0">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-start justify-between gap-3">
+          <span>
+            <span className="block font-sans text-base font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
               {item.title}
             </span>
-            <span className="text-black/30 dark:text-white/30 text-[13px] font-sans shrink-0">·</span>
-            <span className="text-[14px] leading-snug text-black/60 dark:text-white/60 font-sans truncate max-w-full">
-              {item.note}
+            <span className="mt-1 block text-xs text-muted-foreground">
+              {item.date} · {item.interaction}
             </span>
-          </div>
-        </div>
-        <ArrowUpRight className="size-3.5 text-black/30 dark:text-white/30 group-hover:text-blue-500 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 ml-1 hidden sm:block" />
-      </SiteLink>
-    </div>
+          </span>
+          <ArrowUpRight
+            className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+            aria-hidden="true"
+          />
+        </span>
+        <span className="mt-3 block text-sm leading-6 text-muted-foreground">{item.note}</span>
+      </span>
+    </SiteLink>
   );
 }

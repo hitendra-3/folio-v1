@@ -1,78 +1,62 @@
 import { motion } from "motion/react";
 import { useLocation } from "@tanstack/react-router";
-import { Home, CornerUpLeft } from "lucide-react";
 import profile from "@/assets/profile.jpg";
 import { SoundControls } from "./SoundControls";
 import { SiteLink } from "./SiteLink";
 
 export function Header() {
   const { pathname } = useLocation();
-  const isHome = pathname === "/";
-
-  // Calculate dynamic back route based on path hierarchy
-  const getBackPath = (path: string): string => {
-    if (path.startsWith("/work/")) return "/work";
-    if (path.startsWith("/thoughts/")) return "/thoughts";
-    if (path.startsWith("/craft/")) return "/craft";
-    return "/";
-  };
-
-  const backPath = getBackPath(pathname);
+  const navItems = [
+    { label: "Work", to: "/work", path: "/work" },
+    { label: "Notes", to: "/thoughts", path: "/thoughts" },
+    { label: "Craft", to: "/craft", path: "/craft" },
+  ] as const;
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -8 }}
+      initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="flex items-center justify-between w-full py-2"
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="flex w-full flex-wrap items-center justify-between gap-x-5 gap-y-4 border-b border-border pb-5"
     >
-      {isHome ? (
-        <div className="flex items-center gap-3 group cursor-default">
-          <div className="rounded-full w-12 h-12 overflow-hidden bg-white dark:bg-white border border-black/10 dark:border-white/20 flex items-center justify-center shrink-0">
-            <motion.img
-              src={profile}
-              alt="Portrait of Hitendra S"
-              width={160}
-              height={160}
-              className="w-full h-full object-cover rounded-full"
-              style={{ imageRendering: "auto" }}
-              whileHover={{ scale: 1.06 }}
-              transition={{ type: "spring", stiffness: 400, damping: 18 }}
-            />
-          </div>
-          <div className="flex flex-col">
-            <h1 className="font-display font-medium text-xl italic leading-none text-black dark:text-white group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors duration-150">
-              Hitendra S
-            </h1>
-            <span className="text-sm text-black/70 dark:text-white/70 font-medium font-sans mt-0.5">
-              Software Engineer
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center gap-0.5 p-0.5 bg-black/5 dark:bg-white/10 rounded-full h-[32px]">
-          {/* Home Button */}
-          <SiteLink
-            to="/"
-            className="w-7 h-7 bg-transparent hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-200 rounded-full flex items-center justify-center text-black/75 dark:text-white/80 cursor-pointer outline-none"
-            aria-label="Home page"
-          >
-            <Home className="size-[13px] -mt-px" />
-          </SiteLink>
-          {/* Divider Line inside the pill */}
-          <div className="w-[1px] h-[14px] bg-black/10 dark:bg-white/10" />
-          {/* Back Button */}
-          <SiteLink
-            to={backPath as "/"}
-            className="w-7 h-7 bg-transparent hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-200 rounded-full flex items-center justify-center text-black/75 dark:text-white/80 cursor-pointer outline-none"
-            aria-label="Go back"
-          >
-            <CornerUpLeft className="size-[13px]" />
-          </SiteLink>
-        </div>
-      )}
+      <SiteLink to="/" className="group flex items-center gap-3" aria-label="Hitendra S home">
+        <span className="size-11 shrink-0 overflow-hidden rounded-full border border-border bg-muted">
+          <motion.img
+            src={profile}
+            alt="Illustrated portrait of Hitendra S"
+            width={160}
+            height={160}
+            className="size-full object-cover"
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 400, damping: 18 }}
+          />
+        </span>
+        <span className="flex flex-col">
+          <span className="font-sans text-[15px] font-semibold leading-tight tracking-tight text-foreground transition-colors group-hover:text-primary">
+            Hitendra S
+          </span>
+          <span className="mt-0.5 font-sans text-xs text-muted-foreground">Software Engineer</span>
+        </span>
+      </SiteLink>
 
-      <SoundControls />
+      <div className="ml-auto flex items-center gap-3 sm:gap-5">
+        <nav aria-label="Main navigation" className="flex items-center gap-3 sm:gap-5">
+          {navItems.map((item) => {
+            const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
+            return (
+              <SiteLink
+                key={item.path}
+                to={item.to}
+                aria-current={active ? "page" : undefined}
+                className={`font-sans text-[13px] transition-colors hover:text-primary ${active ? "font-semibold text-primary" : "text-muted-foreground"}`}
+              >
+                {item.label}
+              </SiteLink>
+            );
+          })}
+        </nav>
+        <SoundControls />
+      </div>
     </motion.header>
   );
 }

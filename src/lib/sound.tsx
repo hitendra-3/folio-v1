@@ -10,6 +10,7 @@ import {
 } from "react";
 import bgJazzUrl from "@/assets/bg-jazz-2.mp3";
 import magicSweepUrl from "@/assets/magic-sweep-2.wav";
+import { createAudioContext } from "@/lib/audio-context";
 
 export type Cue = "hover" | "click" | "nav" | "toggle";
 
@@ -27,7 +28,7 @@ const SoundContext = createContext<SoundApi | null>(null);
 
 const CUES: Record<Cue, { freq: number; dur: number; gain: number; type: OscillatorType }> = {
   hover: { freq: 1180, dur: 0.05, gain: 0.08, type: "sine" },
-  click: { freq: 660, dur: 0.08, gain: 0.10, type: "triangle" },
+  click: { freq: 660, dur: 0.08, gain: 0.1, type: "triangle" },
   nav: { freq: 440, dur: 0.18, gain: 0.08, type: "sine" },
   toggle: { freq: 880, dur: 0.1, gain: 0.12, type: "square" },
 };
@@ -47,11 +48,8 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   const getCtx = useCallback(() => {
     if (typeof window === "undefined") return null;
-    if (!ctxRef.current) {
-      const Ctor = window.AudioContext ?? (window as any).webkitAudioContext;
-      if (!Ctor) return null;
-      ctxRef.current = new Ctor();
-    }
+    if (!ctxRef.current) ctxRef.current = createAudioContext();
+    if (!ctxRef.current) return null;
     if (ctxRef.current.state === "suspended") void ctxRef.current.resume();
     return ctxRef.current;
   }, []);
@@ -69,11 +67,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   const playThemeSweep = useCallback(() => {
     if (!enabled) return;
-    try {
-      const audio = new Audio(magicSweepUrl);
-      audio.volume = 0.45; // Slightly increased theme sweep volume
-      audio.play().catch(() => { });
-    } catch { }
+    const audio = new Audio(magicSweepUrl);
+    audio.volume = 0.45;
+    void audio.play().catch(() => undefined);
   }, [enabled]);
 
   const pendingCueRef = useRef<Cue | null>(null);
@@ -100,7 +96,10 @@ export function SoundProvider({ children }: { children: ReactNode }) {
             filter.frequency.value = 2600;
             osc.type = type;
             osc.frequency.setValueAtTime(freq, now);
-            osc.frequency.exponentialRampToValueAtTime(freq * (cue === "nav" ? 1.5 : 0.85), now + dur);
+            osc.frequency.exponentialRampToValueAtTime(
+              freq * (cue === "nav" ? 1.5 : 0.85),
+              now + dur,
+            );
             g.gain.setValueAtTime(0.0001, now);
             g.gain.exponentialRampToValueAtTime(gain, now + 0.008);
             g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
@@ -185,7 +184,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
           setMusicPlaying(true);
           setLevel(0.5);
         })
-        .catch(() => { });
+        .catch(() => {});
     }
   }, [getBgMusic]);
 

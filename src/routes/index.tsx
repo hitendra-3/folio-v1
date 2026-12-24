@@ -1,28 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { useState } from "react";
-import { Github, Linkedin, Mail, FileText } from "lucide-react";
+import { ArrowUpRight, FileText, Github, Linkedin, Mail } from "lucide-react";
+import type { ComponentType } from "react";
 import { PageShell, SectionTitle } from "@/components/site/PageShell";
 import { Reveal, RevealOnScroll } from "@/components/site/Reveal";
 import { SiteLink } from "@/components/site/SiteLink";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { CraftCard } from "@/components/site/CraftCard";
-import { projects, notes, craft } from "@/lib/content";
-import { useSound } from "@/lib/sound";
-import cmritLogo from "@/assets/cmrit-logo.png";
+import { getPortfolioContent } from "@/lib/content";
+import profile from "@/assets/profile.jpg";
 
 function XIcon({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
 }
+
+const links: Array<{
+  label: string;
+  href: string;
+  icon: ComponentType<{ className?: string }>;
+  newTab?: boolean;
+}> = [
+  { label: "X", href: "https://x.com/hitendra_03", icon: XIcon, newTab: true },
+  { label: "LinkedIn", href: "https://linkedin.com/in/hitendra-s", icon: Linkedin, newTab: true },
+  { label: "GitHub", href: "https://github.com/hitendra-3", icon: Github, newTab: true },
+  { label: "Email", href: "mailto:shitendra777@gmail.com", icon: Mail },
+  { label: "Resume", href: "/Resume_V1.pdf", icon: FileText, newTab: true },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,208 +38,187 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Software engineer focused on AI applications, backend systems, and real-time interfaces. Selected work, thoughts, and craft.",
+          "Software engineer in Bengaluru building AI systems, real-time products, and carefully considered interfaces.",
       },
       { property: "og:title", content: "Hitendra S — Software Engineer" },
       {
         property: "og:description",
-        content:
-          "Software engineer focused on AI applications, backend systems, and real-time interfaces.",
+        content: "Selected work, writing, and interactive experiments by Hitendra S.",
       },
     ],
   }),
+  loader: () => getPortfolioContent(),
   component: Index,
 });
 
-const links = [
-  { label: "Twitter", href: "https://x.com/hitendra_03", icon: XIcon },
-  { label: "LinkedIn", href: "https://linkedin.com/in/hitendra-s", icon: Linkedin },
-  { label: "GitHub", href: "https://github.com/hitendra-3", icon: Github },
-  { label: "Mail", href: "mailto:shitendra777@gmail.com", icon: Mail },
-  { label: "Resume", href: "/Resume_V1.pdf", icon: FileText },
-];
-
 function Index() {
-  const { play } = useSound();
-  const [hoveredWork, setHoveredWork] = useState<string | null>(null);
-  const [hoveredCraft, setHoveredCraft] = useState<string | null>(null);
-  const [hoveredNote, setHoveredNote] = useState<string | null>(null);
-  const [showCraft, setShowCraft] = useState(false);
-  const [showWork, setShowWork] = useState(false);
-  const [showThoughts, setShowThoughts] = useState(false);
+  const { projects, notes, craft } = Route.useLoaderData();
 
   return (
     <PageShell>
-      {/* Bio Intro Section */}
-      <section className="flex flex-col gap-5 text-black/70 dark:text-white/70 text-[15px] leading-7 -mt-3">
-        <Reveal delay={0.05}>
-          <p>
-            I&apos;m a software engineer based in Bengaluru, India, graduating from{" "}
-            <span
-              onMouseEnter={() => play("hover")}
-              className="inline-flex items-baseline group/cmrit cursor-default"
-            >
-              {/* Raw PNG logo icon with max-w transition, no box/border */}
-              <span className="overflow-hidden inline-flex items-center max-w-0 group-hover/cmrit:max-w-[24px] transition-[max-width] duration-200 ease-out align-middle">
-                <img
-                  src={cmritLogo}
-                  alt="CMR Institute of Technology"
-                  className="w-[18px] h-[18px] object-contain mr-[5px] shrink-0"
-                />
-              </span>
-              <span className="font-medium text-black/85 dark:text-white/85 group-hover/cmrit:text-blue-500 dark:group-hover/cmrit:text-blue-400 transition-colors duration-150">
-                CMRIT
-              </span>
-            </span>
-            .
-          </p>
+      <section className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_160px] sm:items-start sm:gap-10">
+        <div className="order-2 flex flex-col items-start sm:order-1">
+          <Reveal delay={0.05}>
+            <p className="text-sm font-medium text-muted-foreground">
+              Software engineer · Bengaluru, India
+            </p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <h1 className="mt-4 max-w-2xl font-sans text-balance text-3xl font-medium leading-tight tracking-[-0.04em] text-foreground sm:text-[2.5rem]">
+              Building software that makes complex things feel clear.
+            </h1>
+          </Reveal>
+          <Reveal delay={0.16}>
+            <p className="mt-5 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+              I&apos;m a software engineer based in Bengaluru, India, graduating from CMR Institute
+              of Technology. I work across AI systems, real-time applications, and carefully crafted
+              interfaces, with a focus on engineering discipline and the details that make software
+              feel right.
+            </p>
+          </Reveal>
+          <Reveal delay={0.22}>
+            <p className="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+              Recently, I&apos;ve been building medical retrieval systems, a low-latency
+              collaborative whiteboard, and LLM-assisted QA tooling. I&apos;m looking for my next
+              software or AI engineering role.
+            </p>
+          </Reveal>
+          <Reveal delay={0.28} className="mt-6 flex flex-wrap gap-2">
+            {links.map((link) => {
+              const Icon = link.icon;
+              return (
+                <motion.a
+                  key={link.label}
+                  href={link.href}
+                  target={link.newTab ? "_blank" : undefined}
+                  rel={link.newTab ? "noreferrer" : undefined}
+                  whileHover={{ y: -1 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 22 }}
+                  className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Icon className="size-3.5" aria-hidden="true" />
+                  {link.label}
+                </motion.a>
+              );
+            })}
+          </Reveal>
+        </div>
+        <Reveal
+          delay={0.18}
+          className="order-1 flex flex-col items-start gap-3 sm:order-2 sm:items-end"
+        >
+          <img
+            src={profile}
+            alt="Hand-drawn portrait illustration of Hitendra S"
+            width={160}
+            height={160}
+            className="size-28 rounded-xl border border-border bg-muted object-cover sm:size-40"
+          />
+          <span className="inline-flex items-center gap-2 text-xs text-muted-foreground sm:text-right">
+            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+            Open to software &amp; AI roles
+          </span>
         </Reveal>
-        <Reveal delay={0.12}>
-          <p>
-            I architect high-performance AI systems, low-latency real-time applications, and fine-crafted user interfaces.
-            I care deeply about software engineering discipline, mathematical precision, and interface craft — the kind you notice when it&apos;s done right, and miss when it&apos;s not.
-          </p>
-        </Reveal>
-        <Reveal delay={0.19}>
-          <p>
-            Lately, I&apos;ve been engineering domain-specific Medical RAG pipelines with zero-hallucination guarantees, and building{" "}
+      </section>
+
+      <section className="flex flex-col gap-6 sm:gap-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <SectionTitle>Selected work</SectionTitle>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              A few systems and interfaces I&apos;ve built.
+            </p>
+          </div>
+          <SiteLink
+            to="/work"
+            className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary"
+          >
+            All projects <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </SiteLink>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+          {projects.slice(0, 4).map((project, index) => (
+            <RevealOnScroll key={project.slug} delay={index * 0.05}>
+              <ProjectCard project={project} />
+            </RevealOnScroll>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-6 sm:gap-8">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <SectionTitle>Notes</SectionTitle>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Ideas from building and learning in public.
+            </p>
+          </div>
+          <SiteLink
+            to="/thoughts"
+            className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary"
+          >
+            All notes <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </SiteLink>
+        </div>
+        <div className="divide-y divide-border border-y border-border">
+          {notes.map((note) => (
             <SiteLink
-              to="/work/$slug"
-              params={{ slug: "sketch-io" }}
-              className="text-black/85 dark:text-white/85 hover:text-blue-500 dark:hover:text-blue-400 font-medium underline underline-offset-2 decoration-black/25 dark:decoration-white/25 hover:decoration-blue-500 dark:hover:decoration-blue-400 transition-colors"
+              key={note.slug}
+              to={`/thoughts/${note.slug}`}
+              className="group flex flex-col gap-2 py-5 transition-colors hover:text-primary sm:flex-row sm:items-start sm:justify-between sm:gap-8"
             >
-              Sketch.io
+              <div>
+                <h3 className="font-sans text-base font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                  {note.title}
+                </h3>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+                  {note.summary}
+                </p>
+              </div>
+              <span className="shrink-0 text-xs leading-6 text-muted-foreground">
+                {note.date} · {note.read}
+              </span>
             </SiteLink>
-            , a low-latency collaborative whiteboard built with WebSockets and custom canvas rendering.
-          </p>
-        </Reveal>
-        <Reveal delay={0.26}>
-          <p>
-            Previously, I&apos;ve engineered LLM-driven QA test generation engines and conducted vulnerability
-            assessments in cyber security audit contexts.
-          </p>
-        </Reveal>
-        <Reveal delay={0.3}>
-          <p>
-            I&apos;m currently searching for my next role as a software/AI engineer, ideally surrounded by talented engineers who value speed, architecture, and craft equally.
-          </p>
-        </Reveal>
-
-        {/* Social Links Pill Bar */}
-        <Reveal delay={0.34} className="w-full flex flex-wrap items-center gap-2 mt-2">
-          <>
-            {links.map((l) => (
-              <motion.a
-                key={l.label}
-                href={l.href}
-                target="_blank"
-                rel="noreferrer"
-                onMouseEnter={() => play("hover")}
-                onClick={() => play("click")}
-                whileHover={{ y: -1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="flex items-center gap-1.5 bg-black/5 dark:bg-white/10 hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-200 rounded-full h-8 px-4 text-[13px] leading-[13px] font-medium text-black/80 dark:text-white/80 cursor-pointer outline-none"
-              >
-                <l.icon className="size-3" />
-                {l.label}
-              </motion.a>
-            ))}
-          </>
-        </Reveal>
+          ))}
+        </div>
       </section>
 
-      {/* Work Grid Section */}
-      <section className="flex flex-col gap-8 text-black/70 dark:text-white/70">
-        <RevealOnScroll>
-          <div className="flex justify-between items-center w-full">
-            <SectionTitle>Work</SectionTitle>
+      <section className="flex flex-col gap-6 sm:gap-8">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <SectionTitle>Craft</SectionTitle>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Small interactive experiments and tactile details.
+            </p>
           </div>
-        </RevealOnScroll>
-        <div className="w-full grid grid-cols-1 gap-y-1">
-          {(showWork ? projects : projects.slice(0, 4)).map((p, idx) => (
-            <RevealOnScroll key={p.slug} delay={idx * 0.05}>
-              <ProjectCard
-                project={p}
-                index={idx}
-                hoveredSlug={hoveredWork}
-                setHoveredSlug={setHoveredWork}
-              />
-            </RevealOnScroll>
-          ))}
+          <SiteLink
+            to="/craft"
+            className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary"
+          >
+            All craft <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </SiteLink>
         </div>
-        <RevealOnScroll delay={0.1}>
-          <div className="w-full flex justify-end">
-            <div className="h-[30px]">
-              <button
-                onClick={() => { play("click"); setShowWork((s) => !s); }}
-                className="text-[10px] uppercase leading-[10px] font-semibold text-black/50 dark:text-white/50 cursor-pointer hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-200 h-full"
-              >
-                {showWork ? "Show less" : "View all"}
-              </button>
-            </div>
-          </div>
-        </RevealOnScroll>
-      </section>
-
-      {/* Thoughts Section */}
-      <section className="flex flex-col gap-8 text-black/70 dark:text-white/70">
-        <RevealOnScroll>
-          <SectionTitle>Thoughts</SectionTitle>
-        </RevealOnScroll>
-        <div className="w-full grid grid-cols-1 gap-x-5 gap-y-0">
-          {notes.map((n, i) => (
-            <RevealOnScroll key={n.slug} delay={i * 0.05}>
-              <SiteLink
-                to="/thoughts/$slug"
-                params={{ slug: n.slug }}
-                onMouseEnter={() => { setHoveredNote(n.slug); play("hover"); }}
-                onMouseLeave={() => setHoveredNote(null)}
-                className={[
-                  "block py-2.5 border-b border-black/5 dark:border-white/5 last:border-b-0 group",
-                  "transition-all duration-300",
-                  hoveredNote !== null && hoveredNote !== n.slug
-                    ? "opacity-[0.25]"
-                    : "opacity-100",
-                ].join(" ")}
-              >
-                <div className="flex flex-col gap-1 py-1">
-                  <span className={[
-                    "text-[15px] leading-7 font-medium transition-colors duration-200",
-                    hoveredNote === n.slug
-                      ? "text-blue-500 dark:text-blue-400"
-                      : "text-black/85 dark:text-white/85 group-hover:text-blue-500 dark:group-hover:text-blue-400",
-                  ].join(" ")}>
-                    {n.title}
-                  </span>
-                  <div className="flex gap-2">
-                    <span className="text-[13px] text-black/50 dark:text-white/50 font-medium">{n.date}</span>
-                    <span className="text-[13px] text-black/25 dark:text-white/25 font-medium">•</span>
-                    <span className="text-[13px] text-black/25 dark:text-white/25 font-medium">{n.read}</span>
-                  </div>
-                </div>
-              </SiteLink>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {craft.map((item, index) => (
+            <RevealOnScroll key={item.slug} delay={index * 0.05}>
+              <CraftCard item={item} />
             </RevealOnScroll>
           ))}
         </div>
       </section>
 
-      {/* Craft Grid Section */}
-      <section className="flex flex-col gap-8 text-black/70 dark:text-white/70">
-        <RevealOnScroll>
-          <SectionTitle>Craft</SectionTitle>
-        </RevealOnScroll>
-        <div className="w-full grid grid-cols-1 gap-y-1">
-          {craft.map((c, idx) => (
-            <RevealOnScroll key={c.slug} delay={idx * 0.05}>
-              <CraftCard
-                item={c}
-                index={idx}
-                hoveredSlug={hoveredCraft}
-                setHoveredSlug={setHoveredCraft}
-              />
-            </RevealOnScroll>
-          ))}
-        </div>
+      <section className="flex flex-col gap-3 border-t border-border pt-8">
+        <SectionTitle>Get in touch</SectionTitle>
+        <p className="max-w-xl text-[15px] leading-7 text-muted-foreground">
+          I&apos;m always glad to talk about thoughtful software, practical AI, and the craft behind
+          useful products.
+        </p>
+        <a
+          href="mailto:shitendra777@gmail.com"
+          className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          Say hello <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
       </section>
     </PageShell>
   );

@@ -26,7 +26,9 @@ export function ScrollLoader({ label: defaultLabel }: ScrollLoaderProps) {
       }
 
       // Track current section heading in view (iterate backwards to find active section)
-      const headings = Array.from(document.querySelectorAll("article h1, article h2, article h3, main h2"));
+      const headings = Array.from(
+        document.querySelectorAll("article h1, article h2, article h3, main h2"),
+      );
       let currentHeading = defaultLabel;
       const triggerPoint = window.innerHeight * 0.35;
 
@@ -68,13 +70,13 @@ export function ScrollLoader({ label: defaultLabel }: ScrollLoaderProps) {
           animate={{ opacity: 1, y: 0, x: "-50%" }}
           exit={{ opacity: 0, y: 15, x: "-50%" }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-6 left-1/2 bg-black dark:bg-[#1E1E20] text-white h-[32px] w-[230px] max-w-[calc(100vw-32px)] pl-3.5 pr-2.5 rounded-full flex items-center gap-3 shadow-[0_6px_20px_rgba(0,0,0,0.2)] z-50 text-[11px] font-sans font-normal border border-white/10 select-none cursor-default"
+          className="fixed bottom-6 left-1/2 flex h-9 w-[230px] max-w-[calc(100vw-32px)] select-none items-center gap-3 rounded-full border border-border bg-card pl-3.5 pr-2.5 font-sans text-[11px] font-medium text-foreground shadow-md z-50 cursor-default"
         >
           {/* Left Solid Dot */}
-          <span className="w-2.5 h-2.5 rounded-full bg-[#A7C2D8] shrink-0" />
+          <span className="size-2.5 shrink-0 rounded-full bg-primary" />
 
           {/* Text Label with Max Width Truncation */}
-          <span className="flex-1 truncate whitespace-nowrap leading-none tracking-wide font-normal text-white/85">
+          <span className="flex-1 truncate whitespace-nowrap leading-none tracking-wide text-foreground/80">
             {activeLabel}
           </span>
 
@@ -87,7 +89,7 @@ export function ScrollLoader({ label: defaultLabel }: ScrollLoaderProps) {
                 cy={center}
                 r={radius}
                 fill="transparent"
-                stroke="rgba(255, 255, 255, 0.22)"
+                stroke="var(--color-border)"
                 strokeWidth={strokeWidth}
               />
               {/* Active Progress Segment */}
@@ -96,7 +98,7 @@ export function ScrollLoader({ label: defaultLabel }: ScrollLoaderProps) {
                 cy={center}
                 r={radius}
                 fill="transparent"
-                stroke="#ffffff"
+                stroke="var(--color-primary)"
                 strokeWidth={strokeWidth}
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
